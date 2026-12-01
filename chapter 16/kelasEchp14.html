@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Audit Siklus Penjualan - Aparatus Kalibrasi PT FLP</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-warn: #f0883e;
+      --accent-danger: #f85149;
+      --accent-success: #3fb950;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --mono-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+
+    /* Engineering Card Frame Header */
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.02);
+      font-family: var(--mono-font);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+    .card-header .fig-id { color: var(--accent); font-weight: bold; }
+    .card-header .spec { color: var(--text-muted); }
+
+    /* Main Rig Canvas Area */
+    .canvas-container {
+      position: relative;
+      background: radial-gradient(circle at 50% 40%, #1c2333 0%, #0d1117 75%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 10px;
+      display: flex;
+      justify-content: center;
+    }
+    svg.iso-rig {
+      width: 100%;
+      max-height: 480px;
+      user-select: none;
+    }
+
+    /* Four-tone mechanical isometric styling */
+    .iso-base { fill: #21262d; stroke: #30363d; stroke-width: 1.5; }
+    .iso-rail { fill: #30363d; stroke: #484f58; stroke-width: 1; }
+    .iso-part-dark { fill: #1f242c; stroke: #30363d; }
+    .iso-part-mid { fill: #2d333b; stroke: #444c56; }
+    .iso-part-light { fill: #444c56; stroke: #636e7b; }
+    .iso-accent-warn { fill: var(--accent-warn); }
+    .iso-accent-danger { fill: var(--accent-danger); }
+    .iso-accent-success { fill: var(--accent-success); }
+    .iso-wire { stroke-dasharray: 4; animation: dash 15s linear infinite; }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -100; }
+    }
+
+    /* Carriage motion */
+    #audit-carriage {
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Controls & Telemetry Dashboard Grid */
+    .dashboard-body {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      divide-x: 1px solid var(--border);
+    }
+    @media (max-width: 820px) {
+      .dashboard-body { grid-template-columns: 1fr; }
+    }
+
+    .controls-panel {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-family: var(--mono-font);
+      margin-bottom: 4px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      flex: 1;
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      font-family: var(--mono-font);
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #0d1117;
+      font-weight: bold;
+      border-color: var(--accent);
+    }
+
+    .aje-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(0,0,0,0.2);
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #21262d;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .aje-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .aje-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    /* Telemetry Live Display */
+    .telemetry-panel {
+      padding: 20px;
+      background: rgba(0,0,0,0.25);
+      border-left: 1px solid var(--border);
+      font-family: var(--mono-font);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      border-bottom: 1px dashed rgba(255,255,255,0.08);
+      padding-bottom: 6px;
+    }
+    .telemetry-val { font-weight: bold; }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .status-bad { background: rgba(248,81,73,0.15); color: var(--accent-danger); border: 1px solid var(--accent-danger); }
+    .status-good { background: rgba(63,185,80,0.15); color: var(--accent-success); border: 1px solid var(--accent-success); }
+
+    /* Card Footer Info */
+    .card-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. Engineering Plate Frame -->
+  <div class="card-header">
+    <div><span class="fig-id">FIG 14-RIG</span> // SALES CYCLE AUDIT APPARATUS</div>
+    <div class="spec">SPEC: ARENS CH-14 / SA 320 / PT FLP 2024</div>
+  </div>
+
+  <!-- 2. Isometric Mechanical Rig (SVG Canvas) -->
+  <div class="canvas-container">
+    <svg class="iso-rig" viewBox="0 0 900 420">
+      <defs>
+        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#58a6ff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- BASEPLATE (Heavy Workbench Slab with rubber feet & oil grooves) -->
+      <polygon points="450,30 840,170 450,360 60,170" class="iso-base" />
+      <polygon points="60,170 450,360 450,380 60,190" fill="#161b22" stroke="#30363d" />
+      <polygon points="450,360 840,170 840,190 450,380" fill="#0d1117" stroke="#30363d" />
+
+      <!-- RUBBER LEVELING FEET -->
+      <ellipse cx="60" cy="190" rx="14" ry="7" fill="#090d13" />
+      <ellipse cx="840" cy="190" rx="14" ry="7" fill="#090d13" />
+      <ellipse cx="450" cy="380" rx="18" ry="9" fill="#090d13" />
+
+      <!-- TWIN GUIDE RAILS (Inspection Track) -->
+      <path d="M 230,130 L 630,270" stroke="#484f58" stroke-width="6" stroke-linecap="round" />
+      <path d="M 270,110 L 670,250" stroke="#484f58" stroke-width="6" stroke-linecap="round" />
+
+      <!-- COMPONENT 1: CREDIT PRESSURE RELIEF VALVE (Left Mechanism) -->
+      <g transform="translate(190, 110)">
+        <polygon points="0,-20 30,-9 0,2 0,10 -15,5 -15,-15" class="iso-part-mid" />
+        <cylinder />
+        <rect x="-12" y="-45" width="24" height="25" fill="#f0883e" rx="2" stroke="#b06020" />
+        <circle cx="0" cy="-32" r="5" fill="#ffd33d" />
+        <text x="-40" y="-55" fill="#f0883e" font-size="10" font-family="monospace">KATUP KREDIT (OVERRIDDEN)</text>
+      </g>
+
+      <!-- COMPONENT 2: CONVEYOR SENSOR GATE (Center Mechanism) -->
+      <g transform="translate(440, 90)">
+        <path d="M -20,20 L -20,-40 L 40,-20 L 40,40 Z" class="iso-part-dark" />
+        <path d="M -20,-40 L 0,-50 L 60,-30 L 40,-20 Z" class="iso-part-light" />
+        <!-- Optical Beam sensor -->
+        <line x1="0" y1="-20" x2="30" y2="40" stroke="#f85149" stroke-width="2" class="iso-wire" />
+        <text x="-30" y="-60" fill="#f85149" font-size="10" font-family="monospace">SENSOR GUDANG (BYPASS)</text>
+      </g>
+
+      <!-- COMPONENT 3: ROTARY NUMERATOR DRUM (Right Mechanism) -->
+      <g transform="translate(680, 180)">
+        <ellipse cx="0" cy="-20" rx="28" ry="14" class="iso-part-light" />
+        <path d="M -28,-20 L -28,10 A 28 14 0 0 0 28,10 L 28,-20 Z" class="iso-part-mid" />
+        <text x="-45" y="-40" fill="#8b949e" font-size="10" font-family="monospace">DRUM FAKTURASI</text>
+      </g>
+
+      <!-- COMPONENT 4: MANOMETER DIFFERENTIAL GAUGE (Materiality Threshold) -->
+      <g transform="translate(450, 310)">
+        <circle cx="0" cy="0" r="34" fill="#161b22" stroke="#58a6ff" stroke-width="2" />
+        <circle cx="0" cy="0" r="30" fill="#0d1117" />
+        <!-- Needle Indicator -->
+        <line id="gauge-needle" x1="0" y1="0" x2="18" y2="-18" stroke="#f85149" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="0" cy="0" r="4" fill="#ffffff" />
+        <text x="-35" y="44" fill="#58a6ff" font-size="10" font-family="monospace">MANOMETER SALAH SAJI</text>
+      </g>
+
+      <!-- MOVING CARRIAGE: BIDIRECTIONAL AUDIT INSPECTOR -->
+      <g id="audit-carriage" transform="translate(260, 120)">
+        <polygon points="-25,-10 25,10 0,22 -50,2" fill="#58a6ff" opacity="0.9" stroke="#ffffff" stroke-width="1.5" />
+        <cylinder cx="-12" cy="0" r="5" />
+        <!-- Scanner Lamp Projection -->
+        <ellipse cx="-12" cy="15" rx="30" ry="15" fill="url(#lampGlow)" />
+        <text id="carriage-label" x="-60" y="-20" fill="#58a6ff" font-size="11" font-weight="bold" font-family="monospace">INSPEKSI: VOUCHING [OCCURRENCE]</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 3. Dynamic Controls & Telemetry Dashboard -->
+  <div class="dashboard-body">
+    <!-- Left: Controls -->
+    <div class="controls-panel">
+      <div class="panel-title">1. Arah Pengujian Transaksi (Arens Ch. 14 / Gbr 14-4)</div>
+      <div class="btn-group">
+        <button class="btn active" id="btn-vouch" onclick="setAuditMode('vouching')">Vouching (Uji Keterjadian)</button>
+        <button class="btn" id="btn-trace" onclick="setAuditMode('tracing')">Tracing (Uji Kelengkapan)</button>
+      </div>
+
+      <div class="panel-title" style="margin-top: 10px;">2. Sakelar Proposed AJE (Koreksi Substantif)</div>
+      <div class="aje-toggle-list">
+        <div class="aje-item">
+          <label><input type="checkbox" id="aje1" onchange="recalculate()"> AJE #1: Balik Bill-and-Hold Fiktif (TRX-8802)</label>
+          <span style="color:var(--accent-warn)">Rp 320M</span>
+        </div>
+        <div class="aje-item">
+          <label><input type="checkbox" id="aje2" onchange="recalculate()"> AJE #2: Eliminasi Penjualan Fiktif (TRX-8804)</label>
+          <span style="color:var(--accent-warn)">Rp 210M</span>
+        </div>
+        <div class="aje-item">
+          <label><input type="checkbox" id="aje3" onchange="recalculate()"> AJE #3: Koreksi Pisah Batas Cut-off (TRX-8805)</label>
+          <span style="color:var(--accent-warn)">Rp 140M</span>
+        </div>
+        <div class="aje-item">
+          <label><input type="checkbox" id="aje4" onchange="recalculate()"> AJE #4: Pulihkan Skimming Kasir (CM-24-089)</label>
+          <span style="color:var(--accent-warn)">Rp 75M</span>
+        </div>
+        <div class="aje-item">
+          <label><input type="checkbox" id="aje5" onchange="recalculate()"> AJE #5: Penyesuaian Cadangan CKPN</label>
+          <span style="color:var(--accent-warn)">Rp 42M</span>
+        </div>
+        <div class="aje-item">
+          <label><input type="checkbox" id="aje6" onchange="recalculate()"> AJE #6: Reklasifikasi Kas Tertahan</label>
+          <span style="color:var(--accent-warn)">Rp 110M</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Live Telemetry -->
+    <div class="telemetry-panel">
+      <div class="panel-title">TELEMETRI MATERIALITAS & KEPUTUSAN OPINI</div>
+
+      <div class="telemetry-row">
+        <span>TOLOK UKUR LABA (EBT):</span>
+        <span class="telemetry-val">Rp 2.000.000.000</span>
+      </div>
+      <div class="telemetry-row">
+        <span>PLANNING MATERIALITY (PM 5%):</span>
+        <span class="telemetry-val" style="color:var(--accent)">Rp 100.000.000</span>
+      </div>
+      <div class="telemetry-row">
+        <span>PERFORMANCE MAT. (TE 50%):</span>
+        <span class="telemetry-val" style="color:var(--text-muted)">Rp 50.000.000</span>
+      </div>
+      <div class="telemetry-row">
+        <span>TOTAL SALAH SAJI AKTIF:</span>
+        <span class="telemetry-val" id="val-misstatement" style="color:var(--accent-danger)">Rp 897.000.000</span>
+      </div>
+      <div class="telemetry-row">
+        <span>STATUS TERHADAP MATERIALITAS:</span>
+        <span class="telemetry-val" id="val-pct-pm" style="color:var(--accent-danger)">897% PM (KRITIS)</span>
+      </div>
+
+      <div style="margin-top: 6px;">
+        <div class="panel-title">STATUS OPINI AUDITOR INDEPENDEN:</div>
+        <div id="opinion-badge" class="status-badge status-bad">QUALIFIED / ADVERSE OPINION</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Footer Readout -->
+  <div class="card-footer">
+    <div>PETUNJUK: Klik tombol mode untuk menggeser rel inspeksi. Centang AJE untuk menormalkan saldo.</div>
+    <div>SISTEM: FastERP Core v4.2 // AUDIT STATUS: ACTIVE</div>
+  </div>
+</div>
+
+<script>
+  const misstatementItems = [
+    { id: 'aje1', amount: 320000000 },
+    { id: 'aje2', amount: 210000000 },
+    { id: 'aje3', amount: 140000000 },
+    { id: 'aje4', amount: 75000000 },
+    { id: 'aje5', amount: 42000000 },
+    { id: 'aje6', amount: 110000000 }
+  ];
+
+  const PM = 100000000;
+  const TE = 50000000;
+
+  function recalculate() {
+    let corrected = 0;
+    misstatementItems.forEach(item => {
+      const el = document.getElementById(item.id);
+      if (el && el.checked) {
+        corrected += item.amount;
+      }
+    });
+
+    const initialTotal = 897000000;
+    const remaining = initialTotal - corrected;
+    const pct = Math.round((remaining / PM) * 100);
+
+    // Update text
+    document.getElementById('val-misstatement').innerText = 'Rp ' + remaining.toLocaleString('id-ID');
+    document.getElementById('val-pct-pm').innerText = pct + '% PM ' + (remaining > PM ? '(KRITIS)' : '(TERTOLERANSI)');
+
+    // Manometer Needle Rotation
+    const needle = document.getElementById('gauge-needle');
+    // Map remaining 0..897M to angle -70deg to +70deg
+    const angle = -70 + (remaining / initialTotal) * 140;
+    needle.setAttribute('transform', `rotate(${angle}, 0, 0)`);
+
+    // Update Opinion Badge
+    const badge = document.getElementById('opinion-badge');
+    if (remaining <= TE) {
+      badge.className = 'status-badge status-good';
+      badge.innerText = 'UNMODIFIED OPINION (WAJAR TANPA PENGECUALIAN)';
+      document.getElementById('val-misstatement').style.color = 'var(--accent-success)';
+      document.getElementById('val-pct-pm').style.color = 'var(--accent-success)';
+    } else if (remaining <= PM) {
+      badge.className = 'status-badge status-bad';
+      badge.style.color = 'var(--accent-warn)';
+      badge.innerText = 'QUALIFIED OPINION (EVALUASI SAMPEL TAMBAHAN)';
+    } else {
+      badge.className = 'status-badge status-bad';
+      badge.style.color = 'var(--accent-danger)';
+      badge.innerText = 'QUALIFIED / ADVERSE OPINION (MATERIAL & PERVASIF)';
+      document.getElementById('val-misstatement').style.color = 'var(--accent-danger)';
+      document.getElementById('val-pct-pm').style.color = 'var(--accent-danger)';
+    }
+  }
+
+  function setAuditMode(mode) {
+    const carriage = document.getElementById('audit-carriage');
+    const label = document.getElementById('carriage-label');
+    const btnVouch = document.getElementById('btn-vouch');
+    const btnTrace = document.getElementById('btn-trace');
+
+    if (mode === 'vouching') {
+      btnVouch.classList.add('active');
+      btnTrace.classList.remove('active');
+      carriage.setAttribute('transform', 'translate(260, 120)');
+      label.innerText = 'INSPEKSI: VOUCHING [OCCURRENCE / KE BELAKANG]';
+    } else {
+      btnTrace.classList.add('active');
+      btnVouch.classList.remove('active');
+      carriage.setAttribute('transform', 'translate(610, 240)');
+      label.innerText = 'INSPEKSI: TRACING [COMPLETENESS / KE DEPAN]';
+    }
+  }
+
+  // Initial Calculation
+  recalculate();
+</script>
+</body>
+</html>
